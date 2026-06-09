@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════
+     START SCREEN
+═══════════════════════════ -->
+<div id="start-screen" class="screen active">
+  <div class="logo-area anim-in">
+    <div class="logo-badge">
+      <div class="logo-inner">
+        <div class="logo-grid" id="logo-grid"></div>
+      </div>
+    </div>
+    <h1 class="start-title">WORD<br>SEARCH</h1>
+    <p class="start-subtitle">Find hidden words — beat the clock</p>
+  </div>
+
+  <div class="start-actions anim-in anim-in-d2">
+    <button class="btn btn-primary" onclick="showLevelSelect()">Play Now</button>
+    <button class="btn btn-secondary" onclick="showLevelSelect()">Select Level</button>
+  </div>
+
+  <div class="start-meta anim-in anim-in-d3">
+    <div class="meta-item">
+      <div class="meta-val" id="meta-stages">20</div>
+      <div class="meta-label">Stages</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-val" id="meta-completed">0</div>
+      <div class="meta-label">Completed</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-val" id="meta-best-score">—</div>
+      <div class="meta-label">Best Score</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     LEVEL SELECT SCREEN
+═══════════════════════════ -->
+<div id="level-screen" class="screen">
+  <div class="level-header anim-in">
+    <h2>Select Stage</h2>
+    <button class="btn btn-ghost" onclick="showStart()">Back</button>
+  </div>
+  <div class="level-grid anim-in anim-in-d1" id="level-grid"></div>
+</div>
+
+<!-- ═══════════════════════════
+     GAME SCREEN
+═══════════════════════════ -->
+<div id="game-screen" class="screen">
+  <div class="game-topbar">
+    <div class="topbar-title">Stage <span id="stage-num">1</span></div>
+    <div class="topbar-stats">
+      <div class="stat-chip">
+        <div class="stat-chip-label">Time</div>
+        <div class="stat-chip-val" id="timer-val">0:00</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-label">Score</div>
+        <div class="stat-chip-val" id="score-val">0</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-icon" id="sound-btn" onclick="toggleSound()" title="Sound">VOL</button>
+      <button class="btn btn-icon" onclick="pauseGame()" title="Pause">II</button>
+    </div>
+  </div>
+
+  <div class="game-layout">
+    <div class="game-sidebar">
+      <div>
+        <div class="sidebar-section-title">Progress</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">0 / 0 found</div>
+      </div>
+      <div>
+        <div class="sidebar-section-title">Words to Find</div>
+        <div class="word-list" id="word-list-sidebar"></div>
+      </div>
+      <div class="hint-area">
+        <button class="btn hint-btn" onclick="useHint()">Use Hint (-50pts)</button>
+      </div>
+    </div>
+
+    <div class="game-main">
+      <div class="grid-wrapper">
+        <table class="grid-table" id="grid-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-words" id="mobile-words"></div>
+</div>
+
+<!-- ═══════════════════════════
+     PAUSE OVERLAY
+═══════════════════════════ -->
+<div class="overlay" id="pause-overlay">
+  <div class="modal">
+    <h2>Paused</h2>
+    <p>Take a breath. Your progress is saved.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="resumeGame()">Resume</button>
+      <button class="btn btn-secondary" onclick="restartLevel()">Restart Level</button>
+      <button class="btn btn-danger" onclick="quitToMenu()">Quit to Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     COMPLETE SCREEN
+═══════════════════════════ -->
+<div id="complete-screen" class="screen">
+  <div class="complete-card">
+    <div class="complete-icon">&#10003;</div>
+    <div class="complete-title" id="complete-title">Stage Complete!</div>
+    <div class="complete-subtitle" id="complete-subtitle">Great work!</div>
+    <div class="rating-stars" id="rating-stars"></div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-box-val" id="cs-time">0:00</div>
+        <div class="stat-box-label">Time</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="cs-score">0</div>
+        <div class="stat-box-label">Score</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="cs-words">0</div>
+        <div class="stat-box-label">Words Found</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="cs-hints">0</div>
+        <div class="stat-box-label">Hints Used</div>
+      </div>
+    </div>
+    <div class="complete-actions">
+      <button class="btn btn-primary" id="next-level-btn" onclick="nextLevel()">Next Stage</button>
+      <button class="btn btn-secondary" onclick="replayLevel()">Play Again</button>
+      <button class="btn btn-ghost" onclick="quitToMenu()">Level Select</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script src="state.js"></script>
+<script src="audio.js"></script>
+<script src="storage.js"></script>
+<script src="grid.js"></script>
+<script src="render.js"></script>
+<script src="selection.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
